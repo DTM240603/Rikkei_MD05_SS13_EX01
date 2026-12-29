@@ -1,0 +1,19 @@
+global:
+  scrape_interval: 15s
+  evaluation_interval: 15s
+
+scrape_configs:
+  # Tự giám sát chính Prometheus (chạy trong cùng container nên dùng được localhost:9090)
+  - job_name: 'prometheus'
+    static_configs:
+      - targets: ['localhost:9090']
+
+  # Giám sát ứng dụng E-commerce Backend (Spring Boot) chạy trực tiếp trên máy Host
+  - job_name: 'backend'
+    # Bắt buộc khai báo metrics_path vì mặc định Prometheus gọi /metrics,
+    # còn Spring Boot Actuator + Micrometer xuất metrics tại /actuator/prometheus
+    metrics_path: '/actuator/prometheus'
+    static_configs:
+      # Thay localhost:8080 bằng host.docker.internal:8080 để container trỏ ra máy Host
+      # (Hoặc thay bằng <IP_VPS_THẬT>:8080 nếu triển khai trên server Linux không cấu hình host-gateway)
+      - targets: ['host.docker.internal:8080']
